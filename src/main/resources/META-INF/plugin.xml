@@ -1,0 +1,294 @@
+<!-- Plugin Configuration File for intellij-luahelper -->
+<idea-plugin>
+    <id>com.lordclaude.intellij-luahelper</id>
+    <name>LuaHelper</name>
+    <vendor url="https://github.com/Whalesea-Gustav/LuaDebuggerStudio">LordClaude</vendor>
+
+    <description><![CDATA[
+        <p><b>LuaHelper</b> — Full-featured Lua development environment for IntelliJ IDEA, Rider, and other JetBrains IDEs.</p>
+
+        <h2>Language Support</h2>
+        <ul>
+            <li><b>Smart Code Completion</b> — context-aware suggestions powered by Go LSP server</li>
+            <li><b>Real-time Diagnostics</b> — 20+ configurable syntax and semantic checks</li>
+            <li><b>Code Navigation</b> — go to definition, find references, document/workspace symbols</li>
+            <li><b>Hover Documentation</b> — type info and function signatures</li>
+            <li><b>Code Formatting</b> — powered by LuaFormatter with 25+ configurable options</li>
+            <li><b>EmmyLua Annotations</b> — type annotation system support</li>
+            <li><b>Global Variable Coloring</b> — highlight global variables and functions with custom colors</li>
+        </ul>
+
+        <h2>Unreal Engine Integration</h2>
+        <ul>
+            <li><b>Lua → C++ Navigation</b> — Ctrl+Click <code>UE4.UClassName.FunctionName</code> to jump to C++ header definition</li>
+            <li><b>UE Project Auto-Detection</b> — Detects <code>.uproject</code> and auto-configures <code>Content/Script</code> as workspace root</li>
+            <li><b>Global Variable Cross-File Navigation</b> — <code>_G.xxx</code> defined globals navigable from any file without require chain</li>
+            <li><b>IntelliSense Stub Filtering</b> — UE4 API jumps to real C++ source instead of generated Lua stubs</li>
+            <li><b>LSP4IJ Compatibility</b> — Full support for Rider's LSP protocol (workspaceFolders without rootUri)</li>
+        </ul>
+
+        <h2>Debugger (LuaPanda)</h2>
+        <ul>
+            <li><b>Full Debugging</b> — breakpoints, step over/in/out, continue, pause</li>
+            <li><b>Debug Console</b> — evaluate Lua expressions during breakpoints (e.g. <code>self.xxx</code>, <code>#myTable</code>)</li>
+            <li><b>Watch Panel</b> — monitor expressions in real-time</li>
+            <li><b>Inline Values</b> — see variable values next to code lines while debugging</li>
+            <li><b>Conditional Breakpoints</b> — break only when condition is true</li>
+            <li><b>Log Points</b> — print messages without stopping execution</li>
+            <li><b>Hit Count</b> — break on Nth hit (condition: <code>hit:5</code>)</li>
+            <li><b>Set Variable Value</b> — modify variables at runtime</li>
+            <li><b>Run to Cursor</b> — execute until the cursor line</li>
+            <li><b>Auto Reconnect</b> — automatically reconnect when game process restarts</li>
+            <li><b>Traceback Links</b> — clickable file:line links in console output</li>
+            <li><b>Multiple Script Roots</b> — support semicolon-separated paths for large projects</li>
+            <li><b>Auto Deploy</b> — automatically sync LuaPanda.lua to your project</li>
+        </ul>
+
+        <h2>Other Features</h2>
+        <ul>
+            <li><b>Copy as Lua Require Path</b> — right-click file to copy module path</li>
+            <li><b>File Templates</b> — Lua Empty, Class, Module templates</li>
+            <li><b>Large Project Support</b> — handles 1000+ file projects efficiently</li>
+        </ul>
+    ]]></description>
+
+    <change-notes><![CDATA[
+        <h3>0.2.7</h3>
+        <ul>
+            <li><b>Fix empty usages in Rider</b> — Protect solution-scope checks, PSI project access and UsageInfo creation with read actions during background usage searches.</li>
+            <li><b>Rider 2026 popup compatibility</b> — Use PsiTargetNavigator with presentation models instead of the obsolete raw-PSI popup API for overriding methods.</li>
+        </ul>
+        <h3>0.2.6</h3>
+        <ul>
+            <li><b>EmmyLua navigation behavior</b> — Separate super-method and overriding-method gutter actions, using the native target navigator. Methods that both override and are overridden have both markers.</li>
+            <li><b>EmmyLua usage search behavior</b> — Search the origin, its ancestors and its descendants, resolving actual PSI method references. Restore usage highlighting, read/write icons and search-scope filters. Exclude comment/string matches and unrelated same-name calls.</li>
+            <li><b>Index consistency</b> — Publish background index snapshots atomically and retain edits made during a scan.</li>
+        </ul>
+        <h3>0.2.5</h3>
+        <ul>
+            <li><b>Method Hierarchy Chooser</b> — Clicking an override gutter icon opens a searchable list of parent, current, and related overriding methods, including sibling overrides. Each entry shows its class, file, and line; choosing an entry navigates to it.</li>
+            <li><b>Native Show Usages</b> — Ctrl+Click on a method declaration opens Rider/IDEA's Show Usages popup with parent and overriding definitions, base calls, and other resolved method references.</li>
+        </ul>
+        <h3>0.2.4</h3>
+        <ul>
+            <li><b>Fix Line Marker Registration</b> — Fixed extension point from invalid <code>lang.lineMarkerProvider</code> to IntelliJ Platform's <code>codeInsight.lineMarkerProvider</code> so override/overridden gutter icons actually render in Rider and IDEA</li>
+            <li><b>EmmyLua-style Ctrl+Click / Show Usages on Class Methods</b> — Made <code>LuaClassMethodDef</code> a <code>PsiNameIdentifierOwner</code> and added <code>LuaFindUsagesProvider</code>, <code>LuaClassMethodFindUsagesHandlerFactory</code>, and <code>LuaClassMethodGotoDeclarationHandler</code> so Ctrl+Click / Alt+F7 on class methods opens Show Usages / Find Usages across the inheritance hierarchy instead of "Cannot find declaration"</li>
+            <li><b>Enhanced Base Class Pattern Detection</b> — Added support for <code>local Child, base = BaseClass(Parent)</code>, <code>local base = require("...Parent")</code>, <code>local base = Child.Super</code>, and <code>base.Method(self)</code> calls</li>
+        </ul>
+        <h3>0.2.3</h3>
+        <ul>
+            <li><b>EmmyLua Override Navigation Fix (Rider &amp; UE)</b> — Fixed override gutter markers not appearing in Rider/UE projects (now scans <code>luaScriptRoot</code>, <code>luahelper.json</code>, <code>Content/Script</code>, and open files instead of only <code>ProjectFileIndex</code>) and fixed line-offset mismatch when parent methods have leading <code>---</code> doc comments</li>
+            <li><b>Bidirectional Override Markers &amp; Go to Super (Ctrl+U)</b> — Shows both upward <code>Overrides function in ...</code> and downward <code>Is overridden in ...</code> gutter markers, supporting <code>@class</code> aliases, modifiers/generics, dot/assignment methods, and UnLua <code>Class(...)</code> inheritance</li>
+            <li><b>Class Hierarchy Find Usages</b> — Go LSP <code>textDocument/references</code> now includes parent method definitions, overriding subclass definitions, and base-class calls (e.g. <code>PanelBase.OnClose(self)</code>) across the <code>@class</code> inheritance hierarchy</li>
+        </ul>
+        <h3>0.2.2</h3>
+        <ul>
+            <li><b>EmmyLua Override Navigation</b> — Show gutter markers on methods overriding methods from EmmyLua <code>@class</code> parent classes, with navigation to the parent method</li>
+        </ul>
+        <h3>0.2.0</h3>
+        <ul>
+            <li><b>Global Variable Cross-File Navigation Fix</b> — Fixed <code>_G.xxx</code> globals (e.g. functions defined in UnLua.lua) not navigable from other files. Root cause: LSP4IJ sends <code>rootUri: null</code> with <code>workspaceFolders</code>; Go LSP now correctly selects the game project folder</li>
+            <li><b>UE Project Smart Detection</b> — When multiple workspace folders exist (game + engine), automatically selects the folder containing <code>.uproject</code> file as LSP root</li>
+            <li><b>Lua → C++ Navigation Priority</b> — UE4 API calls (<code>UE4.UClassName.FunctionName</code>) now jump to C++ source instead of IntelliSense stub files. LSP filters out stub results, falling back to C++ GotoDeclarationHandler</li>
+            <li><b>Absolute Path Normalization</b> — Settings with absolute Lua Script Root paths are now correctly converted to relative paths for Go LSP compatibility</li>
+        </ul>
+        <h3>0.1.9</h3>
+        <ul>
+            <li><b>Lua → C++ Navigation</b> — Ctrl+Click on <code>UE4.UClassName.FunctionName</code> in Lua to jump directly to the C++ header definition (supports U/A/F prefixed Unreal classes)</li>
+            <li><b>UE Project Auto-Detection</b> — Detects <code>.uproject</code> file and automatically configures <code>Content/Script</code> as Lua workspace root for both LSP and debugger</li>
+            <li><b>Global Variable Navigation Fix</b> — Auto-generates <code>luahelper.json</code> so LSP indexes only Lua directories, fixing cross-file Go to Definition for global variables</li>
+        </ul>
+        <h3>0.1.7</h3>
+        <ul>
+            <li><b>Stack Frame Name Resolution</b> — Extracts function names from source via <code>linedefined</code>, resolving &lt;anonymous&gt; for indirect calls</li>
+            <li><b>Auto Deploy LuaPanda.lua</b> — Debugger script auto-synced to project on debug start</li>
+            <li><b>Open Source Ready</b> — Removed telemetry, added Apache 2.0 license</li>
+        </ul>
+        <h3>0.1.6</h3>
+        <ul>
+            <li><b>Debug Console Expression Evaluation</b> — Evaluate Lua expressions in Debug Console (e.g. <code>self.xxx</code>, <code>#myTable</code>)</li>
+            <li><b>Watch Panel</b> — Add watch expressions for real-time monitoring</li>
+            <li><b>Hover Variable Inspection</b> — Hover over variables to see their values</li>
+            <li><b>Inline Values</b> — Show variable values next to code lines (Settings → Debugger → Show values inline)</li>
+            <li><b>Conditional Breakpoints</b> — Right-click breakpoint → set Condition expression</li>
+            <li><b>Log Points</b> — Print messages without stopping (right-click → Evaluate and log)</li>
+            <li><b>Hit Count Breakpoints</b> — Use <code>hit:N</code> in condition to break on Nth hit</li>
+            <li><b>Set Variable Value</b> — Double-click variable value in Variables panel to modify</li>
+            <li><b>Auto Reconnect</b> — Debugger waits for new connection after disconnect</li>
+            <li><b>Pause</b> — Pause running program via toolbar button</li>
+            <li><b>Run to Cursor</b> — Right-click → Run to Cursor (Alt+F9)</li>
+            <li><b>Traceback Filter</b> — Clickable <code>file.lua:123</code> links in console output</li>
+            <li><b>Multiple Script Roots</b> — Semicolon-separated paths in Settings (e.g. <code>Content/Script;ThirdParty/Lua</code>)</li>
+        </ul>
+        <h3>0.1.5</h3>
+        <ul>
+            <li><b>Variable Panel Groups</b> — Local/Global/Upvalue categorized display</li>
+            <li><b>Table Expansion</b> — Expand table variables to view child properties</li>
+            <li><b>Base64 String Decoding</b> — Correctly display Chinese/special character strings</li>
+        </ul>
+        <h3>0.1.4</h3>
+        <ul>
+            <li><b>Path Matching</b> — Case-insensitive path resolution, prefix stripping, IO file search</li>
+            <li><b>Connection Stability</b> — Improved debug connection reliability</li>
+        </ul>
+        <h3>0.1.3</h3>
+        <ul>
+            <li><b>Debugger Fix</b> — Fixed Run/Debug button not responding when launching LuaPanda Debugger</li>
+            <li><b>Semantic Highlighting</b> — Added highlighting for class method definitions and global variable assignments</li>
+            <li><b>Highlighting Mode Switch</b> — Toggle between IDE Color Scheme and Rider Melon Dark</li>
+            <li><b>Plugin Icon</b> — Added SVG plugin icon</li>
+        </ul>
+        <h3>0.1.2</h3>
+        <ul>
+            <li><b>LuaPanda Debugger</b> — Full TCP debug server (port 8818), breakpoints, step over/in/out, stack trace</li>
+            <li><b>Debug Configuration</b> — Configurable host, port, Stop on Entry, C Hook options</li>
+        </ul>
+        <h3>0.1.1</h3>
+        <ul>
+            <li><b>Color Scheme Integration</b> — Syntax highlighting follows IDE Color Scheme</li>
+            <li><b>Package Rename</b> — Migrated to <code>com.lordclaude</code></li>
+        </ul>
+        <h3>0.1.0</h3>
+        <ul>
+            <li>Initial release — Lua language support with LSP, formatting, syntax highlighting</li>
+        </ul>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.redhat.devtools.lsp4ij</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- File Type -->
+        <fileType name="lua"
+                  implementationClass="com.lordclaude.luahelper.lang.LuaFileType"
+                  fieldName="INSTANCE"
+                  extensions="lua"
+                  language="Lua"/>
+
+        <!-- Parser -->
+        <lang.parserDefinition language="Lua"
+                               implementationClass="com.lordclaude.luahelper.lang.LuaParserDefinition"/>
+
+        <!-- Syntax Highlighting -->
+        <lang.syntaxHighlighterFactory language="Lua"
+                                       implementationClass="com.lordclaude.luahelper.highlighting.LuaSyntaxHighlighterFactory"/>
+
+        <!-- Semantic Annotator (local/global/param/self/field/function coloring) -->
+        <annotator language="Lua"
+                   implementationClass="com.lordclaude.luahelper.highlighting.LuaSemanticAnnotator"/>
+
+        <!-- Color Settings Page (Settings > Editor > Color Scheme > Lua) -->
+        <colorSettingsPage implementation="com.lordclaude.luahelper.highlighting.LuaColorSettingsPage"/>
+
+        <!-- Brace Matching -->
+        <lang.braceMatcher language="Lua"
+                           implementationClass="com.lordclaude.luahelper.braces.LuaBraceMatcher"/>
+
+        <!-- Commenting -->
+        <lang.commenter language="Lua"
+                        implementationClass="com.lordclaude.luahelper.comment.LuaCommenter"/>
+
+        <!-- Quote Handler -->
+        <lang.quoteHandler language="Lua"
+                           implementationClass="com.lordclaude.luahelper.codeInsight.editorActions.LuaQuoteHandler"
+                           order="first"/>
+
+        <!-- Editor Handlers -->
+        <enterHandlerDelegate
+                implementation="com.lordclaude.luahelper.editor.LuaEnterHandlerDelegate"/>
+        <typedHandler
+                implementation="com.lordclaude.luahelper.editor.LuaTypedHandler"/>
+        <lineIndentProvider
+                implementation="com.lordclaude.luahelper.editor.LuaLineIndentProvider"/>
+
+        <!-- EmmyLua-style parent/child method override gutter navigation & Ctrl+U -->
+        <codeInsight.lineMarkerProvider language="Lua"
+                                        implementationClass="com.lordclaude.luahelper.navigation.LuaOverrideLineMarkerProvider"/>
+        <codeInsight.gotoSuper language="Lua"
+                               implementationClass="com.lordclaude.luahelper.navigation.LuaGotoSuperHandler"/>
+
+        <!-- EmmyLua-style Find Usages / Show Usages & Ctrl+Click on class methods -->
+        <lang.findUsagesProvider language="Lua"
+                                 implementationClass="com.lordclaude.luahelper.navigation.LuaFindUsagesProvider"/>
+        <findUsagesHandlerFactory order="first"
+                                  implementation="com.lordclaude.luahelper.navigation.LuaClassMethodFindUsagesHandlerFactory"/>
+        <readWriteAccessDetector implementation="com.lordclaude.luahelper.navigation.LuaMethodReadWriteAccessDetector"/>
+        <usageTypeProvider implementation="com.lordclaude.luahelper.navigation.LuaMethodUsageTypeProvider"/>
+        <gotoDeclarationHandler
+                implementation="com.lordclaude.luahelper.navigation.LuaClassMethodGotoDeclarationHandler"
+                order="first, before LSPGotoDeclarationHandler"/>
+
+        <!-- Lua → C++ Navigation (UE4.UClassName.FunctionName → C++ header) -->
+        <gotoDeclarationHandler
+                implementation="com.lordclaude.luahelper.navigation.LuaToCppGotoDeclarationHandler"
+                order="first"/>
+
+        <!-- LSP4IJ Features -->
+        <lang.foldingBuilder language="Lua"
+                             implementationClass="com.redhat.devtools.lsp4ij.features.foldingRange.LSPFoldingRangeBuilder"/>
+        <codeInsight.parameterInfo language="Lua"
+                                   implementationClass="com.redhat.devtools.lsp4ij.features.signatureHelp.LSPParameterInfoHandler"/>
+
+        <!-- Settings -->
+        <projectService serviceImplementation="com.lordclaude.luahelper.navigation.LuaOverrideIndex"/>
+        <applicationService
+                serviceImplementation="com.lordclaude.luahelper.settings.LuaHelperSettings"/>
+        <applicationConfigurable
+                groupId="language"
+                instance="com.lordclaude.luahelper.settings.LuaHelperSettingsPanel"
+                displayName="LuaHelper Settings"
+                id="LuaHelper.Settings"/>
+
+        <!-- Global Variable Coloring -->
+        <externalAnnotator language="Lua"
+                           implementationClass="com.lordclaude.luahelper.lsp.VarColorManager"/>
+
+        <!-- Formatting: Use LuaFormatUtil for lua-format binary integration -->
+
+        <!-- Debugger -->
+        <configurationType implementation="com.lordclaude.luahelper.debugger.LuaPandaConfigurationType"/>
+        <programRunner implementation="com.lordclaude.luahelper.debugger.LuaPandaDebugRunner"/>
+        <xdebugger.breakpointType implementation="com.lordclaude.luahelper.debugger.LuaPandaBreakpointType"/>
+
+        <!-- File Templates -->
+        <internalFileTemplate name="LuaEmpty"/>
+        <internalFileTemplate name="LuaClass"/>
+        <internalFileTemplate name="LuaModule"/>
+
+        <!-- Status Bar -->
+        <statusBarWidgetFactory id="LuaHelperStatus"
+                                implementation="com.lordclaude.luahelper.editor.statusbar.LuaHelperStatusBarWidgetFactory"/>
+    </extensions>
+
+    <!-- Actions -->
+    <actions>
+        <action class="com.lordclaude.luahelper.actions.CreateLuaFileAction"
+                text="Lua File" id="luahelper.newFile"
+                description="Create a new Lua file">
+            <add-to-group group-id="NewGroup" anchor="before" relative-to-action="NewFromTemplate"/>
+        </action>
+        <action class="com.lordclaude.luahelper.actions.FormatLuaPathAction"
+                text="Copy as Lua Require Path" id="luahelper.formatPath"
+                description="Format file path as Lua module path and copy to clipboard">
+            <add-to-group group-id="EditorPopupMenu" anchor="first"/>
+            <add-to-group group-id="EditorTabPopupMenu" anchor="first"/>
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="first"/>
+        </action>
+    </actions>
+
+    <!-- LSP4IJ Language Server Registration -->
+    <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
+        <server id="LuaHelper"
+                name="LuaHelper"
+                factoryClass="com.lordclaude.luahelper.lsp.LuaHelperServerFactory">
+            <description><![CDATA[<p>LuaHelper Language Server (Go)</p>]]></description>
+        </server>
+        <languageMapping language="Lua" serverId="LuaHelper"/>
+
+        <!-- LuaPanda DAP Debug Adapter -->
+        <debugAdapterServer
+                id="LuaPanda"
+                name="LuaPanda Debugger"
+                factoryClass="com.lordclaude.luahelper.debugger.LuaPandaDapDescriptorFactory"/>
+    </extensions>
+</idea-plugin>

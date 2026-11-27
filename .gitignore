@@ -1,0 +1,25 @@
+# Gradle & IntelliJ Platform build artifacts
+.gradle/
+.intellijPlatform/
+.kotlin/
+build/
+out/
+
+# IDE files
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# Node / LuaPanda debugger build artifacts
+node_modules/
+luapanda-debugger/out/
+luapanda-debugger/tsc_output.txt
+
+# OS & misc
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+*.swo

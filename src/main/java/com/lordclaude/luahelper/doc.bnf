@@ -1,0 +1,50 @@
+/*
+ * Copyright (c) 2017. tangzx(love.tangzx@qq.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+{
+  parserClass="com.lordclaude.luahelper.comment.parser.LuaDocParser"
+
+  extends="com.intellij.extapi.psi.ASTWrapperPsiElement"
+  implements="com.lordclaude.luahelper.comment.psi.LuaDocPsiElement"
+
+  psiClassPrefix="LuaDoc"
+  psiImplClassSuffix="Impl"
+  psiPackage="com.lordclaude.luahelper.comment.psi"
+  psiImplPackage="com.lordclaude.luahelper.comment.psi.impl"
+  psiImplUtilClass="com.lordclaude.luahelper.comment.psi.LuaDocPsiImplUtilKt"
+
+  parserUtilClass="com.lordclaude.luahelper.psi.LuaParserUtil"
+  elementTypeHolderClass="com.lordclaude.luahelper.comment.psi.LuaDocTypes"
+  elementTypeClass="com.lordclaude.luahelper.comment.psi.LuaDocElementType"
+  elementTypeFactory="com.lordclaude.luahelper.lang.LuaParserDefinitionKt.createDocType"
+  tokenTypeClass="com.lordclaude.luahelper.comment.psi.LuaDocTokenType"
+
+  tokens = [
+        STRING_LITERAL = "STRING_LITERAL"
+        DASHES = 'DASHES'
+        STRING = 'STRING'
+        WORD = 'WORD'
+        HASH = 'HASH'
+        AT = 'AT'
+        SPECIAL_SYMBOL = 'SPECIAL_SYMBOL'
+  ]
+}
+
+doc ::= (DASHES comment_content?)*
+
+private comment_content ::= token_sequence? { recoverWhile=comment_content_recover }
+private token_sequence ::= (WORD | STRING | HASH | AT)+
+private comment_content_recover ::= !(DASHES)
